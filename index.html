@@ -1,0 +1,1620 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0D0D0B">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>VANTA CLUB · Café Terminal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* ============================================================
+   VANTA CAFÉ TERMINAL — Prototype
+   Brand: pure Vantablack, blanc white, mist, void.
+   Optimized: iPad landscape, MacBook, iPhone portrait.
+   ============================================================ */
+
+:root {
+  --vanta: #000000;
+  --void: #0D0D0B;
+  --void-2: #141413;
+  --void-3: #1F1F1D;
+  --mist: #EFEFEF;
+  --mist-2: #B8B8B8;
+  --mist-3: #6E6E6C;
+  --mist-4: #3A3A38;
+  --blanc: #FFFFFF;
+  --success: #00C281;
+  --success-bg: #002818;
+  --danger: #FF4D3B;
+  --danger-bg: #2A0A06;
+  --warn: #FFB547;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+html, body {
+  background: var(--void);
+  color: var(--mist);
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-weight: 300;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  letter-spacing: 0.01em;
+  min-height: 100vh;
+  min-height: 100dvh;
+  overflow-x: hidden;
+}
+
+button { font-family: inherit; cursor: pointer; }
+input, button, textarea, select { font-family: inherit; }
+
+/* ============= LAYOUT ============= */
+
+.app {
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+}
+
+.view {
+  display: none;
+  flex: 1;
+  flex-direction: column;
+  animation: fadeIn 0.35s ease-out;
+}
+.view.active { display: flex; }
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ============= TOP NAV (post-login) ============= */
+
+.topnav {
+  display: none;
+  align-items: center;
+  justify-content: space-between;
+  padding: 18px 32px;
+  border-bottom: 1px solid var(--void-3);
+  background: rgba(13, 13, 11, 0.92);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  position: sticky; top: 0; z-index: 50;
+}
+body.logged-in .topnav { display: flex; }
+
+.brand-mark {
+  display: flex;
+  align-items: center;
+  line-height: 0;
+}
+.brand-mark svg {
+  width: 110px;
+  height: auto;
+  color: var(--blanc);
+}
+.brand-mark svg path { fill: currentColor; }
+
+.cafe-badge {
+  display: flex; align-items: center; gap: 10px;
+  font-size: 12px;
+  letter-spacing: 0.02em;
+}
+.cafe-badge .dot {
+  width: 7px; height: 7px;
+  background: var(--success);
+  border-radius: 50%;
+  box-shadow: 0 0 0 3px rgba(0, 194, 129, 0.15);
+  animation: pulse 2s infinite;
+}
+@keyframes pulse {
+  0%, 100% { box-shadow: 0 0 0 3px rgba(0, 194, 129, 0.15); }
+  50% { box-shadow: 0 0 0 6px rgba(0, 194, 129, 0.05); }
+}
+.cafe-badge strong { color: var(--blanc); font-weight: 500; }
+.cafe-badge span { color: var(--mist-3); font-size: 11px; }
+
+.nav-tabs {
+  display: flex;
+  gap: 4px;
+  background: var(--void-2);
+  border: 1px solid var(--void-3);
+  border-radius: 999px;
+  padding: 4px;
+}
+.nav-tab {
+  background: transparent;
+  border: none;
+  color: var(--mist-3);
+  padding: 8px 18px;
+  font-size: 11px;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.18em;
+  border-radius: 999px;
+  transition: all 0.2s ease;
+}
+.nav-tab:hover { color: var(--mist); }
+.nav-tab.active {
+  background: var(--blanc);
+  color: var(--vanta);
+}
+
+.logout-btn {
+  background: transparent;
+  border: 1px solid var(--void-3);
+  color: var(--mist-3);
+  padding: 8px 14px;
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.18em;
+  border-radius: 2px;
+  transition: all 0.2s ease;
+}
+.logout-btn:hover { color: var(--blanc); border-color: var(--mist-3); }
+
+/* ============= LOGIN SCREEN ============= */
+
+.login-wrap {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 24px;
+  position: relative;
+  overflow: hidden;
+}
+.login-wrap::before {
+  content: '';
+  position: absolute;
+  top: -200px; right: -200px;
+  width: 600px; height: 600px;
+  background: radial-gradient(circle, rgba(255,255,255,0.03) 0%, transparent 70%);
+  pointer-events: none;
+}
+
+.login-card {
+  width: 100%;
+  max-width: 440px;
+  padding: 48px 40px;
+  background: #FFFFFF;
+  border: 1px solid #FFFFFF;
+  border-radius: 4px;
+  position: relative;
+  z-index: 1;
+  color: #0D0D0B;
+}
+
+.login-logo {
+  display: flex;
+  align-items: center;
+  margin-bottom: 12px;
+}
+.login-logo svg {
+  width: 180px;
+  height: auto;
+  color: #0D0D0B;
+}
+.login-logo svg path { fill: currentColor; }
+
+.login-sub {
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.32em;
+  color: #0D0D0B;
+  margin-bottom: 40px;
+  font-weight: 600;
+  opacity: 0.7;
+}
+
+.field {
+  margin-bottom: 18px;
+}
+.field label {
+  display: block;
+  font-size: 9px;
+  text-transform: uppercase;
+  letter-spacing: 0.24em;
+  color: #0D0D0B;
+  margin-bottom: 8px;
+  font-weight: 600;
+  opacity: 0.75;
+}
+.field input {
+  width: 100%;
+  background: #FFFFFF;
+  border: 1px solid #D8D8D4;
+  color: #0D0D0B;
+  padding: 14px 16px;
+  font-size: 15px;
+  font-weight: 400;
+  border-radius: 2px;
+  outline: none;
+  transition: border-color 0.15s ease;
+}
+.field input:focus { border-color: #0D0D0B; }
+.field input::placeholder { color: #8A8A86; }
+
+.primary-btn {
+  width: 100%;
+  background: #0D0D0B;
+  color: #FFFFFF;
+  border: none;
+  padding: 16px;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.28em;
+  border-radius: 2px;
+  margin-top: 12px;
+  transition: all 0.15s ease;
+  position: relative;
+  overflow: hidden;
+}
+.primary-btn:hover:not(:disabled) {
+  background: #000000;
+}
+.primary-btn:active:not(:disabled) {
+  transform: scale(0.99);
+}
+.primary-btn:disabled { opacity: 0.5; cursor: wait; }
+.primary-btn.loading::after {
+  content: '';
+  position: absolute;
+  width: 14px; height: 14px;
+  border: 2px solid #FFFFFF;
+  border-top-color: transparent;
+  border-radius: 50%;
+  right: 24px; top: 50%;
+  transform: translateY(-50%);
+  animation: spin 0.7s linear infinite;
+}
+@keyframes spin { to { transform: translateY(-50%) rotate(360deg); } }
+
+.login-hint {
+  margin-top: 32px;
+  padding: 16px;
+  background: #F4F4F0;
+  border: 1px solid #E4E4DF;
+  border-left: 2px solid var(--warn);
+  border-radius: 2px;
+}
+.login-hint-label {
+  font-size: 8px;
+  text-transform: uppercase;
+  letter-spacing: 0.32em;
+  color: #8A6309;
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+.login-hint code {
+  font-family: 'JetBrains Mono', monospace;
+  background: transparent;
+  color: #0D0D0B;
+  font-size: 12px;
+  font-weight: 600;
+}
+.login-hint p {
+  font-size: 11px;
+  color: #4A4A47;
+  line-height: 1.6;
+}
+
+.login-error {
+  display: none;
+  margin-top: 14px;
+  padding: 10px 14px;
+  background: rgba(255, 77, 59, 0.08);
+  border: 1px solid rgba(255, 77, 59, 0.4);
+  border-radius: 2px;
+  color: #C0392B;
+  font-size: 12px;
+}
+.login-error.show { display: block; }
+
+/* ============= CODE ENTRY SCREEN ============= */
+
+.entry-wrap {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 32px 24px 80px;
+  max-width: 600px;
+  margin: 0 auto;
+  width: 100%;
+}
+
+.entry-title {
+  font-family: 'DM Serif Display', serif;
+  font-size: clamp(40px, 6vw, 64px);
+  color: var(--blanc);
+  letter-spacing: -0.025em;
+  line-height: 1;
+  text-align: center;
+  margin-bottom: 12px;
+}
+.entry-sub {
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.28em;
+  color: var(--mist-3);
+  text-align: center;
+  margin-bottom: 56px;
+  font-weight: 500;
+}
+
+.code-input-wrap {
+  width: 100%;
+  max-width: 480px;
+  margin-bottom: 28px;
+}
+.code-input {
+  width: 100%;
+  background: var(--void-2);
+  border: 2px solid var(--void-3);
+  color: var(--blanc);
+  padding: 28px 24px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: clamp(32px, 5vw, 44px);
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-align: center;
+  border-radius: 4px;
+  outline: none;
+  transition: all 0.2s ease;
+  text-transform: uppercase;
+}
+.code-input::placeholder { color: var(--mist-4); letter-spacing: 0.08em; }
+.code-input:focus {
+  border-color: var(--blanc);
+  background: var(--void);
+  box-shadow: 0 0 0 4px rgba(255,255,255,0.04);
+}
+
+.validate-btn {
+  width: 100%;
+  max-width: 480px;
+  background: var(--blanc);
+  color: var(--vanta);
+  border: none;
+  padding: 22px;
+  font-size: 13px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.32em;
+  border-radius: 4px;
+  transition: all 0.15s ease;
+  position: relative;
+  overflow: hidden;
+}
+.validate-btn:hover:not(:disabled) { background: var(--mist); }
+.validate-btn:active:not(:disabled) { transform: scale(0.98); }
+.validate-btn:disabled { opacity: 0.4; cursor: wait; }
+.validate-btn.loading::after {
+  content: '';
+  position: absolute;
+  width: 18px; height: 18px;
+  border: 2px solid var(--vanta);
+  border-top-color: transparent;
+  border-radius: 50%;
+  right: 32px; top: 50%;
+  transform: translateY(-50%);
+  animation: spin 0.7s linear infinite;
+}
+
+.entry-hint {
+  margin-top: 32px;
+  text-align: center;
+}
+.entry-hint-label {
+  font-size: 9px;
+  text-transform: uppercase;
+  letter-spacing: 0.32em;
+  color: var(--mist-4);
+  font-weight: 600;
+  margin-bottom: 10px;
+}
+.demo-codes {
+  display: flex; flex-wrap: wrap; gap: 8px;
+  justify-content: center;
+}
+.demo-code {
+  background: var(--void-2);
+  border: 1px solid var(--void-3);
+  color: var(--mist-2);
+  padding: 8px 14px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  font-weight: 500;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+.demo-code:hover {
+  background: var(--void-3);
+  color: var(--blanc);
+}
+.demo-code .lbl {
+  color: var(--mist-3);
+  font-size: 9px;
+  text-transform: uppercase;
+  letter-spacing: 0.18em;
+  margin-left: 6px;
+}
+
+/* ============= RESULT SCREENS ============= */
+
+.result-wrap {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 32px 24px;
+  text-align: center;
+  position: relative;
+}
+
+.result-wrap.success {
+  background: radial-gradient(ellipse at center, var(--success-bg) 0%, var(--void) 60%);
+}
+.result-wrap.fail {
+  background: radial-gradient(ellipse at center, var(--danger-bg) 0%, var(--void) 60%);
+}
+
+.result-icon {
+  width: 140px; height: 140px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 40px;
+  animation: iconPop 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+@keyframes iconPop {
+  0% { transform: scale(0); opacity: 0; }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+.result-icon.success {
+  background: var(--success);
+  box-shadow: 0 0 60px rgba(0, 194, 129, 0.4), 0 0 0 12px rgba(0, 194, 129, 0.08);
+}
+.result-icon.fail {
+  background: var(--danger);
+  box-shadow: 0 0 60px rgba(255, 77, 59, 0.4), 0 0 0 12px rgba(255, 77, 59, 0.08);
+}
+.result-icon svg { width: 70px; height: 70px; color: var(--blanc); }
+
+.result-status {
+  font-family: 'DM Serif Display', serif;
+  font-size: clamp(48px, 8vw, 88px);
+  letter-spacing: -0.03em;
+  line-height: 1;
+  margin-bottom: 16px;
+}
+.result-wrap.success .result-status { color: var(--success); }
+.result-wrap.fail .result-status { color: var(--danger); }
+
+.result-msg {
+  font-size: 17px;
+  color: var(--mist);
+  margin-bottom: 8px;
+  font-weight: 400;
+  line-height: 1.5;
+  max-width: 540px;
+}
+.result-sub {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.28em;
+  color: var(--mist-3);
+  font-weight: 500;
+}
+
+.result-meta {
+  margin-top: 48px;
+  padding: 24px 32px;
+  background: var(--void-2);
+  border: 1px solid var(--void-3);
+  border-radius: 4px;
+  display: flex;
+  gap: 40px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+.result-meta-item {
+  display: flex; flex-direction: column; gap: 4px;
+  text-align: left;
+}
+.result-meta-lbl {
+  font-size: 9px;
+  text-transform: uppercase;
+  letter-spacing: 0.24em;
+  color: var(--mist-3);
+  font-weight: 500;
+}
+.result-meta-val {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 14px;
+  color: var(--blanc);
+  font-weight: 500;
+}
+.result-meta-val.big {
+  font-family: 'DM Serif Display', serif;
+  font-size: 24px;
+  font-weight: 400;
+}
+
+.result-back {
+  margin-top: 40px;
+  background: transparent;
+  color: var(--mist-3);
+  border: 1px solid var(--void-3);
+  padding: 14px 28px;
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.28em;
+  border-radius: 2px;
+  transition: all 0.15s ease;
+}
+.result-back:hover { color: var(--blanc); border-color: var(--mist-3); }
+
+.auto-redirect {
+  position: absolute;
+  bottom: 32px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.24em;
+  color: var(--mist-4);
+}
+
+/* ============= TODAY SUMMARY ============= */
+
+.summary-wrap {
+  flex: 1;
+  padding: 40px 32px;
+  max-width: 1200px;
+  margin: 0 auto;
+  width: 100%;
+}
+.section-title {
+  font-family: 'DM Serif Display', serif;
+  font-size: clamp(32px, 4vw, 48px);
+  color: var(--blanc);
+  letter-spacing: -0.025em;
+  line-height: 1;
+  margin-bottom: 8px;
+}
+.section-sub {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.28em;
+  color: var(--mist-3);
+  margin-bottom: 40px;
+  font-weight: 500;
+}
+
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 16px;
+  margin-bottom: 32px;
+}
+.kpi-card {
+  background: var(--void-2);
+  border: 1px solid var(--void-3);
+  border-radius: 4px;
+  padding: 28px 24px;
+  position: relative;
+  overflow: hidden;
+}
+.kpi-card.highlight { border-color: var(--success); }
+.kpi-card.highlight::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 2px;
+  background: var(--success);
+}
+
+.kpi-label {
+  font-size: 9px;
+  text-transform: uppercase;
+  letter-spacing: 0.28em;
+  color: var(--mist-3);
+  margin-bottom: 14px;
+  font-weight: 500;
+}
+.kpi-value {
+  font-family: 'DM Serif Display', serif;
+  font-size: 52px;
+  color: var(--blanc);
+  letter-spacing: -0.025em;
+  line-height: 1;
+  margin-bottom: 8px;
+}
+.kpi-value.green { color: var(--success); }
+.kpi-value.mono {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 36px;
+  font-weight: 500;
+}
+.kpi-meta {
+  font-size: 11px;
+  color: var(--mist-3);
+}
+.kpi-meta strong { color: var(--mist-2); font-weight: 500; }
+
+.recent-strip {
+  background: var(--void-2);
+  border: 1px solid var(--void-3);
+  border-radius: 4px;
+  padding: 24px 28px;
+}
+.recent-strip h3 {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.28em;
+  color: var(--mist-3);
+  margin-bottom: 18px;
+  font-weight: 500;
+}
+.recent-list {
+  display: flex; flex-direction: column;
+  gap: 10px;
+}
+.recent-item {
+  display: flex; align-items: center;
+  justify-content: space-between;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--void-3);
+  font-size: 13px;
+}
+.recent-item:last-child { border-bottom: none; }
+.recent-item .time {
+  font-family: 'JetBrains Mono', monospace;
+  color: var(--mist-3);
+  font-size: 12px;
+}
+.recent-item .code {
+  font-family: 'JetBrains Mono', monospace;
+  color: var(--mist);
+  font-weight: 500;
+}
+.recent-item .amt {
+  font-family: 'JetBrains Mono', monospace;
+  color: var(--success);
+  font-weight: 600;
+}
+
+/* ============= SALES HISTORY ============= */
+
+.history-wrap {
+  flex: 1;
+  padding: 40px 32px;
+  max-width: 1200px;
+  margin: 0 auto;
+  width: 100%;
+}
+
+.payout-banner {
+  background: linear-gradient(135deg, var(--void-2) 0%, #1a1d18 100%);
+  border: 1px solid var(--success);
+  border-radius: 6px;
+  padding: 32px 36px;
+  margin-bottom: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 32px;
+  flex-wrap: wrap;
+  position: relative;
+  overflow: hidden;
+}
+.payout-banner::before {
+  content: '';
+  position: absolute;
+  top: -50%; right: -10%;
+  width: 400px; height: 400px;
+  background: radial-gradient(circle, rgba(0, 194, 129, 0.08) 0%, transparent 70%);
+  pointer-events: none;
+}
+.payout-info { z-index: 1; }
+.payout-label {
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.28em;
+  color: var(--success);
+  font-weight: 600;
+  margin-bottom: 12px;
+}
+.payout-amount {
+  font-family: 'DM Serif Display', serif;
+  font-size: clamp(40px, 5vw, 64px);
+  color: var(--blanc);
+  letter-spacing: -0.025em;
+  line-height: 1;
+  margin-bottom: 8px;
+}
+.payout-amount .curr {
+  font-size: 0.55em;
+  color: var(--mist-3);
+  margin-right: 4px;
+  vertical-align: top;
+  font-family: 'Inter', sans-serif;
+  font-weight: 300;
+}
+.payout-meta {
+  font-size: 12px;
+  color: var(--mist-3);
+}
+.payout-meta strong { color: var(--mist); font-weight: 500; }
+
+.payout-date {
+  text-align: right;
+  z-index: 1;
+}
+.payout-date-day {
+  font-family: 'DM Serif Display', serif;
+  font-size: 52px;
+  color: var(--blanc);
+  line-height: 1;
+}
+.payout-date-month {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.28em;
+  color: var(--mist-3);
+  margin-top: 4px;
+}
+
+.week-section { margin-bottom: 36px; }
+.week-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--void-3);
+  margin-bottom: 16px;
+}
+.week-title {
+  font-family: 'DM Serif Display', serif;
+  font-size: 22px;
+  color: var(--blanc);
+  letter-spacing: -0.015em;
+}
+.week-total {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 14px;
+  color: var(--mist-2);
+}
+.week-total strong {
+  color: var(--success);
+  font-weight: 600;
+  font-size: 16px;
+  margin-left: 8px;
+}
+.week-total .count {
+  font-size: 11px;
+  color: var(--mist-3);
+  margin-right: 12px;
+}
+
+.sales-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.sales-table th, .sales-table td {
+  text-align: left;
+  padding: 12px 16px;
+}
+.sales-table thead th {
+  font-size: 9px;
+  text-transform: uppercase;
+  letter-spacing: 0.24em;
+  color: var(--mist-3);
+  font-weight: 600;
+  border-bottom: 1px solid var(--void-3);
+  background: var(--void-2);
+}
+.sales-table tbody tr {
+  border-bottom: 1px solid var(--void-3);
+  transition: background 0.15s;
+}
+.sales-table tbody tr:hover { background: var(--void-2); }
+.sales-table .date {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  color: var(--mist-2);
+}
+.sales-table .time { color: var(--mist-3); font-size: 11px; font-family: 'JetBrains Mono', monospace; }
+.sales-table .code-cell {
+  font-family: 'JetBrains Mono', monospace;
+  color: var(--blanc);
+  font-weight: 500;
+  font-size: 13px;
+}
+.sales-table .status-pill {
+  display: inline-block;
+  font-size: 9px;
+  text-transform: uppercase;
+  letter-spacing: 0.18em;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-weight: 600;
+}
+.sales-table .status-pill.ok {
+  background: rgba(0, 194, 129, 0.12);
+  color: var(--success);
+}
+.sales-table .status-pill.no {
+  background: rgba(255, 77, 59, 0.12);
+  color: var(--danger);
+}
+.sales-table .amount {
+  font-family: 'JetBrains Mono', monospace;
+  font-weight: 600;
+  color: var(--success);
+  text-align: right;
+}
+.sales-table .amount.none { color: var(--mist-4); }
+.sales-table .member {
+  color: var(--mist-2);
+  font-size: 12px;
+}
+
+.empty-state {
+  padding: 60px 32px;
+  text-align: center;
+  color: var(--mist-3);
+}
+
+/* ============= RESPONSIVE ============= */
+
+@media (max-width: 768px) {
+  .topnav { padding: 14px 16px; gap: 10px; flex-wrap: wrap; }
+  .brand-mark svg { width: 84px; }
+  .login-logo svg { width: 140px; }
+  .cafe-badge { font-size: 11px; }
+  .cafe-badge span { display: none; }
+  .nav-tabs { order: 3; width: 100%; justify-content: space-between; }
+  .nav-tab { padding: 7px 12px; font-size: 9px; letter-spacing: 0.14em; flex: 1; }
+  .logout-btn { padding: 7px 10px; font-size: 9px; }
+
+  .login-card { padding: 36px 24px; }
+
+  .entry-wrap { padding: 24px 16px 60px; }
+  .code-input { padding: 22px 16px; font-size: 30px; }
+  .validate-btn { padding: 18px; font-size: 11px; letter-spacing: 0.24em; }
+
+  .summary-wrap, .history-wrap { padding: 24px 16px; }
+  .kpi-grid { grid-template-columns: 1fr 1fr; gap: 10px; }
+  .kpi-card { padding: 18px 16px; }
+  .kpi-value { font-size: 36px; }
+  .kpi-value.mono { font-size: 26px; }
+
+  .payout-banner { padding: 24px 20px; flex-direction: column; align-items: flex-start; gap: 16px; }
+  .payout-amount { font-size: 42px; }
+  .payout-date { text-align: left; display: flex; align-items: baseline; gap: 12px; }
+  .payout-date-day { font-size: 36px; }
+  .payout-date-month { margin-top: 0; }
+
+  .result-icon { width: 110px; height: 110px; margin-bottom: 28px; }
+  .result-icon svg { width: 56px; height: 56px; }
+  .result-status { font-size: 56px; }
+  .result-msg { font-size: 15px; }
+  .result-meta { gap: 24px; padding: 18px 22px; }
+
+  /* Sales table → cards on mobile */
+  .sales-table thead { display: none; }
+  .sales-table, .sales-table tbody, .sales-table tr, .sales-table td { display: block; }
+  .sales-table tr {
+    background: var(--void-2);
+    border: 1px solid var(--void-3) !important;
+    border-radius: 3px;
+    padding: 12px 14px;
+    margin-bottom: 8px;
+  }
+  .sales-table td {
+    padding: 4px 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .sales-table td::before {
+    content: attr(data-label);
+    font-size: 9px;
+    text-transform: uppercase;
+    letter-spacing: 0.18em;
+    color: var(--mist-3);
+    font-weight: 500;
+  }
+  .sales-table .amount { text-align: right; }
+}
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: var(--void); }
+::-webkit-scrollbar-thumb { background: var(--void-3); }
+::-webkit-scrollbar-thumb:hover { background: var(--mist-4); }
+
+</style>
+</head>
+<body>
+
+<div class="app">
+
+  <!-- TOP NAV (only after login) -->
+  <nav class="topnav">
+    <div class="brand-mark">
+      <svg viewBox="0 0 391.01 100" xmlns="http://www.w3.org/2000/svg" aria-label="Vanta">
+        <path d="M162.49,95.74c-3.42,2.84-7.54,4.26-12.36,4.26-4.43,0-8.28-1.01-11.56-3.04-3.28-2.02-5.59-5.11-6.94-9.25-2.12,4.14-5.01,7.23-8.67,9.25-3.66,2.02-7.71,3.04-12.14,3.04-5.88,0-10.69-1.71-14.45-5.13s-5.64-7.68-5.64-12.79c0-6.46,2.24-11.8,6.72-16.04s11.44-7.42,20.88-9.54l12.14-2.75v-15.46c0-7.8-2.75-11.7-8.24-11.7-2.41,0-4.31.72-5.71,2.17-1.4,1.44-2.1,3.37-2.1,5.78,0,2.02.34,3.83,1.01,5.42s1.73,3.49,3.18,5.71c-.58,2.12-2.1,4.07-4.55,5.85-2.46,1.78-5.32,2.67-8.6,2.67-3.95,0-7.08-1.25-9.39-3.76-2.31-2.5-3.47-5.73-3.47-9.68s1.4-7.52,4.19-10.69,6.65-5.68,11.56-7.51c4.91-1.83,10.45-2.75,16.62-2.75,11.08,0,19.34,2.31,24.78,6.94,5.44,4.63,8.16,11.8,8.16,21.53v28.18c0,6.26,1.97,9.39,5.92,9.39,2.12,0,3.76-.43,4.91-1.3-.77,4.63-2.87,8.36-6.29,11.2ZM130.48,79.62v-19.36l-1.88.43c-3.66.96-6.48,2.5-8.45,4.63-1.98,2.12-2.96,5.15-2.96,9.1,0,3.37.75,6.02,2.24,7.95,1.49,1.93,3.49,2.89,6,2.89,1.93,0,3.66-.67,5.2-2.02-.1-.77-.14-1.98-.14-3.61Z"/>
+        <path d="M218.77,81.65v-37.57c0-6.65-2.65-9.97-7.95-9.97-2.79,0-5.2.92-7.23,2.75v44.8c0,4.14.31,7.3.94,9.47s1.9,4.41,3.83,6.72h-38.87c2.51-2.02,4.24-4.24,5.2-6.65s1.45-5.59,1.45-9.54v-30.78c0-5.01-.48-8.74-1.45-11.2-.96-2.46-2.7-4.55-5.2-6.29l33.38-13.58v11.85c1.83-3.47,4.67-6.31,8.53-8.53,3.85-2.22,8-3.32,12.43-3.32,7.13,0,12.64,2.05,16.55,6.14,3.9,4.09,5.85,9.85,5.85,17.27v38.44c0,3.76.43,6.89,1.3,9.39.87,2.5,2.31,4.77,4.34,6.79h-37.86c1.73-2.02,2.96-4.26,3.68-6.72.72-2.46,1.08-5.61,1.08-9.47Z"/>
+        <path d="M301.86,95.09c-3.95,3.27-9.44,4.91-16.47,4.91-6.55,0-11.87-1.78-15.97-5.35-4.09-3.56-6.14-8.91-6.14-16.04V29.19h-7.08L290.73,0v21.96h15.17v7.23h-15.17v43.5c0,3.47.87,6.19,2.6,8.16,1.73,1.98,4.14,2.96,7.23,2.96,3.66,0,6.6-1.21,8.81-3.61-1.06,6.65-3.56,11.61-7.51,14.89Z"/>
+        <path d="M384.73,95.74c-3.42,2.84-7.54,4.26-12.36,4.26-4.43,0-8.29-1.01-11.56-3.04-3.28-2.02-5.59-5.11-6.94-9.25-2.12,4.14-5.01,7.23-8.67,9.25-3.66,2.02-7.71,3.04-12.14,3.04-5.88,0-10.69-1.71-14.45-5.13-3.76-3.42-5.64-7.68-5.64-12.79,0-6.46,2.24-11.8,6.72-16.04,4.48-4.24,11.44-7.42,20.88-9.54l12.14-2.75v-15.46c0-7.8-2.75-11.7-8.24-11.7-2.41,0-4.31.72-5.71,2.17-1.4,1.44-2.1,3.37-2.1,5.78,0,2.02.34,3.83,1.01,5.42.67,1.59,1.73,3.49,3.18,5.71-.58,2.12-2.1,4.07-4.55,5.85-2.46,1.78-5.32,2.67-8.6,2.67-3.95,0-7.08-1.25-9.39-3.76-2.31-2.5-3.47-5.73-3.47-9.68s1.4-7.52,4.19-10.69c2.79-3.18,6.65-5.68,11.56-7.51,4.91-1.83,10.45-2.75,16.62-2.75,11.08,0,19.34,2.31,24.78,6.94,5.44,4.63,8.16,11.8,8.16,21.53v28.18c0,6.26,1.97,9.39,5.92,9.39,2.12,0,3.76-.43,4.91-1.3-.77,4.63-2.87,8.36-6.29,11.2ZM352.72,79.62v-19.36l-1.88.43c-3.66.96-6.48,2.5-8.45,4.63-1.98,2.12-2.96,5.15-2.96,9.1,0,3.37.75,6.02,2.24,7.95s3.49,2.89,6,2.89c1.93,0,3.66-.67,5.2-2.02-.1-.77-.14-1.98-.14-3.61Z"/>
+        <path d="M52.29,62.4l-12.94-25.74c-1-2.08-1.49-4.12-1.49-6.13,0-2.18.66-3.97,1.97-5.37,1.32-1.42,2.89-2.29,4.71-2.67v-.53H0v.53c2.36.64,4.18,1.87,5.45,3.69,1.27,1.82,2.72,4.54,4.35,8.17l29.98,65.65h.4l14.77-32.32-2.65-5.28ZM85.12,35.24c0,8.53-6.92,15.45-15.45,15.45s-15.45-6.92-15.45-15.45,6.92-15.45,15.45-15.45,15.45,6.92,15.45,15.45Z"/>
+      </svg>
+    </div>
+    <div class="cafe-badge">
+      <span class="dot"></span>
+      <div>
+        <strong id="nav-cafe">GoodCoffee Roastery</strong>
+        <span> · Verified Partner</span>
+      </div>
+    </div>
+    <div class="nav-tabs">
+      <button class="nav-tab active" data-view="entry">Validate</button>
+      <button class="nav-tab" data-view="summary">Today</button>
+      <button class="nav-tab" data-view="history">History</button>
+    </div>
+    <button class="logout-btn" id="btn-logout">Sign Out</button>
+  </nav>
+
+  <!-- ========== LOGIN ========== -->
+  <section class="view active" data-view="login">
+    <div class="login-wrap">
+      <div class="login-card">
+        <div class="login-logo">
+          <svg viewBox="0 0 391.01 100" xmlns="http://www.w3.org/2000/svg" aria-label="Vanta">
+            <path d="M162.49,95.74c-3.42,2.84-7.54,4.26-12.36,4.26-4.43,0-8.28-1.01-11.56-3.04-3.28-2.02-5.59-5.11-6.94-9.25-2.12,4.14-5.01,7.23-8.67,9.25-3.66,2.02-7.71,3.04-12.14,3.04-5.88,0-10.69-1.71-14.45-5.13s-5.64-7.68-5.64-12.79c0-6.46,2.24-11.8,6.72-16.04s11.44-7.42,20.88-9.54l12.14-2.75v-15.46c0-7.8-2.75-11.7-8.24-11.7-2.41,0-4.31.72-5.71,2.17-1.4,1.44-2.1,3.37-2.1,5.78,0,2.02.34,3.83,1.01,5.42s1.73,3.49,3.18,5.71c-.58,2.12-2.1,4.07-4.55,5.85-2.46,1.78-5.32,2.67-8.6,2.67-3.95,0-7.08-1.25-9.39-3.76-2.31-2.5-3.47-5.73-3.47-9.68s1.4-7.52,4.19-10.69,6.65-5.68,11.56-7.51c4.91-1.83,10.45-2.75,16.62-2.75,11.08,0,19.34,2.31,24.78,6.94,5.44,4.63,8.16,11.8,8.16,21.53v28.18c0,6.26,1.97,9.39,5.92,9.39,2.12,0,3.76-.43,4.91-1.3-.77,4.63-2.87,8.36-6.29,11.2ZM130.48,79.62v-19.36l-1.88.43c-3.66.96-6.48,2.5-8.45,4.63-1.98,2.12-2.96,5.15-2.96,9.1,0,3.37.75,6.02,2.24,7.95,1.49,1.93,3.49,2.89,6,2.89,1.93,0,3.66-.67,5.2-2.02-.1-.77-.14-1.98-.14-3.61Z"/>
+            <path d="M218.77,81.65v-37.57c0-6.65-2.65-9.97-7.95-9.97-2.79,0-5.2.92-7.23,2.75v44.8c0,4.14.31,7.3.94,9.47s1.9,4.41,3.83,6.72h-38.87c2.51-2.02,4.24-4.24,5.2-6.65s1.45-5.59,1.45-9.54v-30.78c0-5.01-.48-8.74-1.45-11.2-.96-2.46-2.7-4.55-5.2-6.29l33.38-13.58v11.85c1.83-3.47,4.67-6.31,8.53-8.53,3.85-2.22,8-3.32,12.43-3.32,7.13,0,12.64,2.05,16.55,6.14,3.9,4.09,5.85,9.85,5.85,17.27v38.44c0,3.76.43,6.89,1.3,9.39.87,2.5,2.31,4.77,4.34,6.79h-37.86c1.73-2.02,2.96-4.26,3.68-6.72.72-2.46,1.08-5.61,1.08-9.47Z"/>
+            <path d="M301.86,95.09c-3.95,3.27-9.44,4.91-16.47,4.91-6.55,0-11.87-1.78-15.97-5.35-4.09-3.56-6.14-8.91-6.14-16.04V29.19h-7.08L290.73,0v21.96h15.17v7.23h-15.17v43.5c0,3.47.87,6.19,2.6,8.16,1.73,1.98,4.14,2.96,7.23,2.96,3.66,0,6.6-1.21,8.81-3.61-1.06,6.65-3.56,11.61-7.51,14.89Z"/>
+            <path d="M384.73,95.74c-3.42,2.84-7.54,4.26-12.36,4.26-4.43,0-8.29-1.01-11.56-3.04-3.28-2.02-5.59-5.11-6.94-9.25-2.12,4.14-5.01,7.23-8.67,9.25-3.66,2.02-7.71,3.04-12.14,3.04-5.88,0-10.69-1.71-14.45-5.13-3.76-3.42-5.64-7.68-5.64-12.79,0-6.46,2.24-11.8,6.72-16.04,4.48-4.24,11.44-7.42,20.88-9.54l12.14-2.75v-15.46c0-7.8-2.75-11.7-8.24-11.7-2.41,0-4.31.72-5.71,2.17-1.4,1.44-2.1,3.37-2.1,5.78,0,2.02.34,3.83,1.01,5.42.67,1.59,1.73,3.49,3.18,5.71-.58,2.12-2.1,4.07-4.55,5.85-2.46,1.78-5.32,2.67-8.6,2.67-3.95,0-7.08-1.25-9.39-3.76-2.31-2.5-3.47-5.73-3.47-9.68s1.4-7.52,4.19-10.69c2.79-3.18,6.65-5.68,11.56-7.51,4.91-1.83,10.45-2.75,16.62-2.75,11.08,0,19.34,2.31,24.78,6.94,5.44,4.63,8.16,11.8,8.16,21.53v28.18c0,6.26,1.97,9.39,5.92,9.39,2.12,0,3.76-.43,4.91-1.3-.77,4.63-2.87,8.36-6.29,11.2ZM352.72,79.62v-19.36l-1.88.43c-3.66.96-6.48,2.5-8.45,4.63-1.98,2.12-2.96,5.15-2.96,9.1,0,3.37.75,6.02,2.24,7.95s3.49,2.89,6,2.89c1.93,0,3.66-.67,5.2-2.02-.1-.77-.14-1.98-.14-3.61Z"/>
+            <path d="M52.29,62.4l-12.94-25.74c-1-2.08-1.49-4.12-1.49-6.13,0-2.18.66-3.97,1.97-5.37,1.32-1.42,2.89-2.29,4.71-2.67v-.53H0v.53c2.36.64,4.18,1.87,5.45,3.69,1.27,1.82,2.72,4.54,4.35,8.17l29.98,65.65h.4l14.77-32.32-2.65-5.28ZM85.12,35.24c0,8.53-6.92,15.45-15.45,15.45s-15.45-6.92-15.45-15.45,6.92-15.45,15.45-15.45,15.45,6.92,15.45,15.45Z"/>
+          </svg>
+        </div>
+        <div class="login-sub">Café Terminal</div>
+
+        <div class="field">
+          <label>Café Username</label>
+          <input type="text" id="login-user" placeholder="goodcoffee" autocomplete="off" autocapitalize="off" autocorrect="off">
+        </div>
+        <div class="field">
+          <label>Password</label>
+          <input type="password" id="login-pass" placeholder="••••••••">
+        </div>
+
+        <button class="primary-btn" id="btn-login">Sign In</button>
+
+        <div class="login-error" id="login-error">Incorrect credentials. Try the demo login below.</div>
+
+        <div class="login-hint">
+          <div class="login-hint-label">Demo Login</div>
+          <p>
+            Username: <code>goodcoffee</code><br>
+            Password: <code>vanta2026</code>
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== CODE ENTRY ========== -->
+  <section class="view" data-view="entry">
+    <div class="entry-wrap">
+      <h1 class="entry-title">Enter Code.</h1>
+      <p class="entry-sub">Each redemption · R22 to you · Settled every Friday</p>
+
+      <div class="code-input-wrap">
+        <input type="text" id="code-input" class="code-input"
+               placeholder="VC-XXXX"
+               maxlength="8"
+               autocomplete="off"
+               autocapitalize="characters"
+               autocorrect="off"
+               spellcheck="false">
+      </div>
+
+      <button class="validate-btn" id="btn-validate">Validate Code</button>
+
+      <div class="entry-hint">
+        <div class="entry-hint-label">Demo · Tap a code to auto-fill</div>
+        <div class="demo-codes">
+          <button class="demo-code" data-fill="VC-7821">VC-7821<span class="lbl">valid</span></button>
+          <button class="demo-code" data-fill="VC-9999">VC-9999<span class="lbl">invalid</span></button>
+          <button class="demo-code" data-fill="VC-2025">VC-2025<span class="lbl">used</span></button>
+          <button class="demo-code" data-fill="VC-3030">VC-3030<span class="lbl">cooldown</span></button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== RESULT ========== -->
+  <section class="view" data-view="result">
+    <div class="result-wrap" id="result-container">
+      <!-- Filled dynamically -->
+    </div>
+  </section>
+
+  <!-- ========== TODAY SUMMARY ========== -->
+  <section class="view" data-view="summary">
+    <div class="summary-wrap">
+      <h1 class="section-title">Today's Performance.</h1>
+      <p class="section-sub" id="summary-date">Loading…</p>
+
+      <div class="kpi-grid">
+        <div class="kpi-card highlight">
+          <div class="kpi-label">Redemptions Today</div>
+          <div class="kpi-value green" id="kpi-redemptions">0</div>
+          <div class="kpi-meta">Across all members</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Earned Today</div>
+          <div class="kpi-value mono" id="kpi-earned">R 0</div>
+          <div class="kpi-meta">R22 per coffee redeemed</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Week to Date</div>
+          <div class="kpi-value mono" id="kpi-week-redemptions">0</div>
+          <div class="kpi-meta">Redemptions Mon–today</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Pending Payout</div>
+          <div class="kpi-value mono" id="kpi-week-amount">R 0</div>
+          <div class="kpi-meta">Paid out <strong>Friday 16:00</strong></div>
+        </div>
+      </div>
+
+      <div class="recent-strip">
+        <h3>Recent Activity · Today</h3>
+        <div class="recent-list" id="recent-list">
+          <!-- Filled dynamically -->
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== SALES HISTORY ========== -->
+  <section class="view" data-view="history">
+    <div class="history-wrap">
+      <h1 class="section-title">Sales History.</h1>
+      <p class="section-sub">Weekly redemption log · Payouts every Friday</p>
+
+      <!-- Payout headline -->
+      <div class="payout-banner">
+        <div class="payout-info">
+          <div class="payout-label">Next Friday Payout</div>
+          <div class="payout-amount"><span class="curr">R</span><span id="banner-amount">0</span></div>
+          <div class="payout-meta">
+            <span id="banner-count">0</span> redemptions this week · paid via EFT to <strong>GoodCoffee Roastery</strong>
+          </div>
+        </div>
+        <div class="payout-date">
+          <div class="payout-date-day" id="banner-day">--</div>
+          <div class="payout-date-month" id="banner-month">---</div>
+        </div>
+      </div>
+
+      <!-- Week sections -->
+      <div id="weeks-container"></div>
+    </div>
+  </section>
+
+</div>
+
+<script>
+/* ============================================================
+   VANTA CAFÉ TERMINAL — Prototype Logic
+   Demo mode only. No real backend.
+   ============================================================ */
+
+const DEMO_CREDS = { user: 'goodcoffee', pass: 'vanta2026' };
+const CAFE_NAME = 'GoodCoffee Roastery';
+const CAFE_ADDR = 'Verified Partner';
+const PAYOUT_PER_REDEMPTION = 22;
+
+// Demo code definitions
+const DEMO_CODES = {
+  'VC-7821': { result: 'approved', member: 'Sarah M.', memberId: 'VC-A2491' },
+  'VC-9999': { result: 'invalid', reason: 'Code not recognized' },
+  'VC-2025': { result: 'used', reason: 'Code already redeemed at 08:14 today', usedAt: 'GoodCoffee Roastery · 08:14' },
+  'VC-3030': { result: 'cooldown', reason: 'Member redeemed 12 minutes ago. Next redemption available in 18 min.', remaining: 18 }
+};
+
+// State
+const STORAGE_KEY = 'vanta_terminal_demo_v1';
+let state = loadState();
+
+function loadState() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+    if (saved && saved.sales) return saved;
+  } catch (e) {}
+  // Seed with realistic demo data
+  return seedDemoData();
+}
+
+function saveState() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch(e) {}
+}
+
+function seedDemoData() {
+  const now = new Date();
+  const sales = [];
+  const members = ['Sarah M.', 'James K.', 'Priya N.', 'Thabo D.', 'Emma W.', 'Liam B.', 'Aisha O.', 'Chris V.', 'Naledi P.', 'Marcus T.', 'Zoe H.', 'Daniel R.', 'Hannah L.', 'Sipho M.', 'Olivia C.'];
+  const randCode = () => 'VC-' + Math.floor(1000 + Math.random() * 8999);
+
+  // Seed last 18 days of redemptions (so we have ~2.5 weeks)
+  for (let daysAgo = 18; daysAgo >= 0; daysAgo--) {
+    const d = new Date(now);
+    d.setDate(d.getDate() - daysAgo);
+    // Weekdays heavier than weekends for a CBD office café
+    const dow = d.getDay();
+    const isWeekend = dow === 0 || dow === 6;
+    const dailyCount = isWeekend ? rand(3, 7) : rand(8, 16);
+    for (let i = 0; i < dailyCount; i++) {
+      const h = rand(7, 17);
+      const m = rand(0, 59);
+      const ts = new Date(d);
+      ts.setHours(h, m, 0, 0);
+      sales.push({
+        ts: ts.toISOString(),
+        code: randCode(),
+        member: members[rand(0, members.length - 1)],
+        status: 'approved',
+        amount: PAYOUT_PER_REDEMPTION
+      });
+    }
+    // 1-2 declined per day for realism
+    for (let i = 0; i < rand(0, 2); i++) {
+      const h = rand(7, 17);
+      const m = rand(0, 59);
+      const ts = new Date(d);
+      ts.setHours(h, m, 0, 0);
+      sales.push({
+        ts: ts.toISOString(),
+        code: randCode(),
+        member: '—',
+        status: 'denied',
+        amount: 0
+      });
+    }
+  }
+  sales.sort((a, b) => new Date(b.ts) - new Date(a.ts));
+  return { sales };
+}
+
+function rand(min, max) { return Math.floor(Math.random() * (max - min + 1)) + min; }
+
+/* ============= VIEW ROUTER ============= */
+
+function showView(name) {
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  const target = document.querySelector(`.view[data-view="${name}"]`);
+  if (target) target.classList.add('active');
+
+  // Update nav highlights
+  document.querySelectorAll('.nav-tab').forEach(t => {
+    t.classList.toggle('active', t.dataset.view === name);
+  });
+
+  // Refresh data on data views
+  if (name === 'summary') renderSummary();
+  if (name === 'history') renderHistory();
+  if (name === 'entry') {
+    setTimeout(() => document.getElementById('code-input').focus(), 100);
+  }
+
+  window.scrollTo(0, 0);
+}
+
+/* ============= LOGIN ============= */
+
+document.getElementById('btn-login').addEventListener('click', doLogin);
+document.getElementById('login-pass').addEventListener('keypress', e => {
+  if (e.key === 'Enter') doLogin();
+});
+document.getElementById('login-user').addEventListener('keypress', e => {
+  if (e.key === 'Enter') document.getElementById('login-pass').focus();
+});
+
+function doLogin() {
+  const user = document.getElementById('login-user').value.trim().toLowerCase();
+  const pass = document.getElementById('login-pass').value;
+  const err = document.getElementById('login-error');
+  const btn = document.getElementById('btn-login');
+
+  btn.classList.add('loading');
+  btn.disabled = true;
+  err.classList.remove('show');
+
+  setTimeout(() => {
+    btn.classList.remove('loading');
+    btn.disabled = false;
+    if (user === DEMO_CREDS.user && pass === DEMO_CREDS.pass) {
+      document.body.classList.add('logged-in');
+      document.getElementById('login-pass').value = '';
+      showView('entry');
+    } else {
+      err.classList.add('show');
+    }
+  }, 700);
+}
+
+document.getElementById('btn-logout').addEventListener('click', () => {
+  document.body.classList.remove('logged-in');
+  document.getElementById('login-user').value = '';
+  document.getElementById('login-pass').value = '';
+  showView('login');
+});
+
+/* ============= TAB NAV ============= */
+
+document.querySelectorAll('.nav-tab').forEach(tab => {
+  tab.addEventListener('click', () => showView(tab.dataset.view));
+});
+
+/* ============= CODE ENTRY ============= */
+
+const codeInput = document.getElementById('code-input');
+
+// Auto-format VC-#### as user types
+codeInput.addEventListener('input', e => {
+  let v = e.target.value.toUpperCase().replace(/[^A-Z0-9-]/g, '');
+  // Auto-insert dash after VC
+  if (v.length === 2 && !v.includes('-') && v === 'VC') v = 'VC-';
+  if (v.length > 8) v = v.slice(0, 8);
+  e.target.value = v;
+});
+
+codeInput.addEventListener('keypress', e => {
+  if (e.key === 'Enter') doValidate();
+});
+
+document.getElementById('btn-validate').addEventListener('click', doValidate);
+
+document.querySelectorAll('.demo-code').forEach(btn => {
+  btn.addEventListener('click', () => {
+    codeInput.value = btn.dataset.fill;
+    codeInput.focus();
+  });
+});
+
+function doValidate() {
+  const code = codeInput.value.trim().toUpperCase();
+  if (!code) { codeInput.focus(); return; }
+
+  const btn = document.getElementById('btn-validate');
+  btn.classList.add('loading');
+  btn.disabled = true;
+
+  setTimeout(() => {
+    btn.classList.remove('loading');
+    btn.disabled = false;
+
+    const result = checkCode(code);
+    showResult(code, result);
+  }, 650);
+}
+
+function checkCode(code) {
+  // Defined demo codes
+  if (DEMO_CODES[code]) return DEMO_CODES[code];
+
+  // Generic format check: any VC-#### that isn't reserved
+  if (/^VC-\d{4}$/.test(code)) {
+    return { result: 'invalid', reason: 'Code not recognized in our system' };
+  }
+
+  return { result: 'invalid', reason: 'Invalid code format · Codes look like VC-XXXX' };
+}
+
+/* ============= RESULT SCREEN ============= */
+
+function showResult(code, result) {
+  const container = document.getElementById('result-container');
+  const now = new Date();
+  const timeStr = now.toLocaleTimeString('en-ZA', { hour: '2-digit', minute: '2-digit' });
+
+  if (result.result === 'approved') {
+    container.className = 'result-wrap success';
+    container.innerHTML = `
+      <div class="result-icon success">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="20 6 9 17 4 12"></polyline>
+        </svg>
+      </div>
+      <div class="result-status">Approved</div>
+      <div class="result-msg">Welcome, <strong style="color:var(--blanc); font-weight:500;">${result.member}</strong></div>
+      <div class="result-sub">Hand the coffee — payment confirmed</div>
+
+      <div class="result-meta">
+        <div class="result-meta-item">
+          <div class="result-meta-lbl">Code</div>
+          <div class="result-meta-val">${code}</div>
+        </div>
+        <div class="result-meta-item">
+          <div class="result-meta-lbl">Member ID</div>
+          <div class="result-meta-val">${result.memberId}</div>
+        </div>
+        <div class="result-meta-item">
+          <div class="result-meta-lbl">Time</div>
+          <div class="result-meta-val">${timeStr}</div>
+        </div>
+        <div class="result-meta-item">
+          <div class="result-meta-lbl">You Earn This Coffee</div>
+          <div class="result-meta-val big" style="color:var(--success)">R 22</div>
+        </div>
+      </div>
+
+      <button class="result-back" onclick="goBackToEntry()">Validate Next Code</button>
+      <div class="auto-redirect" id="auto-redirect">Returning in <span id="countdown">4</span>s</div>
+    `;
+
+    // Log this redemption to state
+    state.sales.unshift({
+      ts: now.toISOString(),
+      code,
+      member: result.member,
+      status: 'approved',
+      amount: PAYOUT_PER_REDEMPTION
+    });
+    saveState();
+
+    // Auto-redirect countdown
+    startCountdown(4);
+
+  } else {
+    container.className = 'result-wrap fail';
+    let statusLabel = 'Denied';
+    let primaryMsg = result.reason;
+    let subMsg = 'Do not give coffee';
+
+    if (result.result === 'used') {
+      statusLabel = 'Already Used';
+      subMsg = `Used at ${result.usedAt || 'another café earlier today'}`;
+    } else if (result.result === 'cooldown') {
+      statusLabel = 'Too Soon';
+      subMsg = '30-minute cooldown active';
+    }
+
+    container.innerHTML = `
+      <div class="result-icon fail">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+      </div>
+      <div class="result-status">${statusLabel}</div>
+      <div class="result-msg">${primaryMsg}</div>
+      <div class="result-sub">${subMsg}</div>
+
+      <div class="result-meta">
+        <div class="result-meta-item">
+          <div class="result-meta-lbl">Code Attempted</div>
+          <div class="result-meta-val">${code}</div>
+        </div>
+        <div class="result-meta-item">
+          <div class="result-meta-lbl">Time</div>
+          <div class="result-meta-val">${timeStr}</div>
+        </div>
+      </div>
+
+      <button class="result-back" onclick="goBackToEntry()">Try Another Code</button>
+      <div class="auto-redirect" id="auto-redirect">Returning in <span id="countdown">4</span>s</div>
+    `;
+
+    // Log denial for history accuracy (no amount)
+    state.sales.unshift({
+      ts: now.toISOString(),
+      code,
+      member: '—',
+      status: 'denied',
+      amount: 0
+    });
+    saveState();
+
+    startCountdown(4);
+  }
+
+  showView('result');
+}
+
+let countdownTimer = null;
+function startCountdown(seconds) {
+  clearInterval(countdownTimer);
+  let remaining = seconds;
+  countdownTimer = setInterval(() => {
+    remaining--;
+    const el = document.getElementById('countdown');
+    if (el) el.textContent = remaining;
+    if (remaining <= 0) {
+      clearInterval(countdownTimer);
+      goBackToEntry();
+    }
+  }, 1000);
+}
+
+function goBackToEntry() {
+  clearInterval(countdownTimer);
+  codeInput.value = '';
+  showView('entry');
+}
+window.goBackToEntry = goBackToEntry;
+
+/* ============= TODAY SUMMARY ============= */
+
+function renderSummary() {
+  const now = new Date();
+  document.getElementById('summary-date').textContent = now.toLocaleDateString('en-ZA', {
+    weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'
+  });
+
+  const todayStart = new Date(now); todayStart.setHours(0,0,0,0);
+  const todaySales = state.sales.filter(s => new Date(s.ts) >= todayStart);
+  const todayApproved = todaySales.filter(s => s.status === 'approved');
+
+  // Week-to-date (Mon → today)
+  const monday = new Date(now);
+  const day = monday.getDay();
+  const diff = day === 0 ? 6 : day - 1; // Monday = 0
+  monday.setDate(monday.getDate() - diff);
+  monday.setHours(0,0,0,0);
+  const weekSales = state.sales.filter(s => new Date(s.ts) >= monday && s.status === 'approved');
+
+  document.getElementById('kpi-redemptions').textContent = todayApproved.length;
+  document.getElementById('kpi-earned').textContent = 'R ' + (todayApproved.length * PAYOUT_PER_REDEMPTION).toLocaleString('en-ZA');
+  document.getElementById('kpi-week-redemptions').textContent = weekSales.length;
+  document.getElementById('kpi-week-amount').textContent = 'R ' + (weekSales.length * PAYOUT_PER_REDEMPTION).toLocaleString('en-ZA');
+
+  const recentList = document.getElementById('recent-list');
+  if (todaySales.length === 0) {
+    recentList.innerHTML = '<div style="color:var(--mist-4); font-size:13px; padding:20px 0; text-align:center;">No redemptions yet today — first coffee on its way.</div>';
+  } else {
+    recentList.innerHTML = todaySales.slice(0, 8).map(s => {
+      const t = new Date(s.ts).toLocaleTimeString('en-ZA', { hour: '2-digit', minute: '2-digit' });
+      const isOk = s.status === 'approved';
+      return `
+        <div class="recent-item">
+          <span class="time">${t}</span>
+          <span class="code">${s.code}</span>
+          <span style="color:var(--mist-3); flex:1; text-align:left; padding-left:16px; font-size:12px;">${s.member}</span>
+          <span class="${isOk ? 'amt' : ''}" style="${!isOk ? 'color:var(--danger); font-size:11px; text-transform:uppercase; letter-spacing:0.18em;' : ''}">${isOk ? '+ R22' : 'Denied'}</span>
+        </div>
+      `;
+    }).join('');
+  }
+}
+
+/* ============= SALES HISTORY ============= */
+
+function renderHistory() {
+  const now = new Date();
+  // Find next Friday
+  const nextFriday = new Date(now);
+  const daysUntilFri = (5 - now.getDay() + 7) % 7 || 7;
+  nextFriday.setDate(now.getDate() + daysUntilFri);
+
+  // This week's pending (Mon → next Fri)
+  const monday = new Date(now);
+  const day = monday.getDay();
+  const diff = day === 0 ? 6 : day - 1;
+  monday.setDate(monday.getDate() - diff);
+  monday.setHours(0,0,0,0);
+  const thisWeek = state.sales.filter(s => new Date(s.ts) >= monday && s.status === 'approved');
+  const pendingAmount = thisWeek.length * PAYOUT_PER_REDEMPTION;
+
+  document.getElementById('banner-amount').textContent = pendingAmount.toLocaleString('en-ZA');
+  document.getElementById('banner-count').textContent = thisWeek.length;
+  document.getElementById('banner-day').textContent = nextFriday.getDate();
+  document.getElementById('banner-month').textContent = nextFriday.toLocaleDateString('en-ZA', { month: 'short' }).toUpperCase();
+
+  // Group all sales by week
+  const weeks = {};
+  state.sales.forEach(s => {
+    const d = new Date(s.ts);
+    const wd = d.getDay();
+    const wDiff = wd === 0 ? 6 : wd - 1;
+    const wkMon = new Date(d);
+    wkMon.setDate(d.getDate() - wDiff);
+    wkMon.setHours(0,0,0,0);
+    const key = wkMon.toISOString().slice(0, 10);
+    if (!weeks[key]) weeks[key] = { start: new Date(wkMon), sales: [] };
+    weeks[key].sales.push(s);
+  });
+
+  const sortedKeys = Object.keys(weeks).sort().reverse();
+  const container = document.getElementById('weeks-container');
+
+  if (sortedKeys.length === 0) {
+    container.innerHTML = '<div class="empty-state">No sales history yet.</div>';
+    return;
+  }
+
+  container.innerHTML = sortedKeys.map(key => {
+    const wk = weeks[key];
+    const wkEnd = new Date(wk.start);
+    wkEnd.setDate(wkEnd.getDate() + 6);
+    const approved = wk.sales.filter(s => s.status === 'approved');
+    const total = approved.length * PAYOUT_PER_REDEMPTION;
+
+    const isThisWeek = key === monday.toISOString().slice(0, 10);
+
+    return `
+      <div class="week-section">
+        <div class="week-header">
+          <div class="week-title">
+            ${wk.start.toLocaleDateString('en-ZA', { day: 'numeric', month: 'short' })} – ${wkEnd.toLocaleDateString('en-ZA', { day: 'numeric', month: 'short' })}
+            ${isThisWeek ? '<span style="font-size:10px; color:var(--success); text-transform:uppercase; letter-spacing:0.22em; margin-left:12px; font-weight:600;">· Current Week</span>' : ''}
+          </div>
+          <div class="week-total">
+            <span class="count">${approved.length} redeemed</span>
+            ${isThisWeek ? 'Pending' : 'Paid Out'}
+            <strong>R ${total.toLocaleString('en-ZA')}</strong>
+          </div>
+        </div>
+        <table class="sales-table">
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Time</th>
+              <th>Code</th>
+              <th>Member</th>
+              <th>Status</th>
+              <th style="text-align:right;">Amount</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${wk.sales.map(s => {
+              const d = new Date(s.ts);
+              const isOk = s.status === 'approved';
+              return `
+                <tr>
+                  <td class="date" data-label="Date">${d.toLocaleDateString('en-ZA', { day: '2-digit', month: 'short' })}</td>
+                  <td class="time" data-label="Time">${d.toLocaleTimeString('en-ZA', { hour: '2-digit', minute: '2-digit' })}</td>
+                  <td class="code-cell" data-label="Code">${s.code}</td>
+                  <td class="member" data-label="Member">${s.member}</td>
+                  <td data-label="Status"><span class="status-pill ${isOk ? 'ok' : 'no'}">${isOk ? 'Approved' : 'Denied'}</span></td>
+                  <td class="amount ${isOk ? '' : 'none'}" data-label="Amount">${isOk ? 'R 22' : '—'}</td>
+                </tr>
+              `;
+            }).join('')}
+          </tbody>
+        </table>
+      </div>
+    `;
+  }).join('');
+}
+
+/* ============= INIT ============= */
+
+// Pre-fill demo creds for faster demo flow (optional)
+// Uncomment if you want one-tap login during demos:
+// document.getElementById('login-user').value = DEMO_CREDS.user;
+// document.getElementById('login-pass').value = DEMO_CREDS.pass;
+
+</script>
+</body>
+</html>
